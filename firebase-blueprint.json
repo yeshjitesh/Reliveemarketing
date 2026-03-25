@@ -1,0 +1,30 @@
+{
+  "entities": {
+    "ContentItem": {
+      "title": "Content Item",
+      "description": "A marketing content piece (post, email, script).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "body": { "type": "string" },
+        "hashtags": { "type": "string" },
+        "subject": { "type": "string" },
+        "audience": { "type": "string", "enum": ["all", "sport", "pain", "well"] },
+        "tab": { "type": "string", "enum": ["instagram", "facebook", "linkedin", "reels", "emails"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "uid": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "videoUrl": { "type": "string" }
+      },
+      "required": ["id", "title", "body", "uid", "createdAt", "tab"]
+    }
+  },
+  "firestore": {
+    "/content/{contentId}": {
+      "schema": "ContentItem",
+      "description": "Collection of all generated marketing content."
+    }
+  }
+}

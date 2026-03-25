@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: content
+    // Document ID: auto-generated
+    // Fields:
+    //   - id: string (required) - unique ID
+    //   - title: string (required) - content title
+    //   - description: string (optional) - short description
+    //   - body: string (required) - main content text
+    //   - hashtags: string (optional) - social media hashtags
+    //   - subject: string (optional) - email subject
+    //   - audience: string (required) - target audience enum
+    //   - tab: string (required) - content type tab enum
+    //   - createdAt: timestamp (required) - creation time
+    //   - uid: string (required) - author user ID
+    //   - imageUrl: string (optional) - generated image URL
+    //   - videoUrl: string (optional) - generated video URL
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+    
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+    
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidContent(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.body is string && data.body.size() > 0 && data.body.size() < 10000 &&
+             data.audience in ['all', 'sport', 'pain', 'well'] &&
+             data.tab in ['instagram', 'facebook', 'linkedin', 'reels', 'emails'] &&
+             data.uid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /content/{contentId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && 
+                      hasRequiredFields(['id', 'title', 'body', 'uid', 'createdAt', 'tab', 'audience']) &&
+                      hasOnlyAllowedFields(['id', 'title', 'description', 'body', 'hashtags', 'subject', 'audience', 'tab', 'createdAt', 'uid', 'imageUrl', 'videoUrl']) &&
+                      isValidContent(request.resource.data);
+      allow update: if isDocOwner() && 
+                      isValidContent(request.resource.data) &&
+                      request.resource.data.uid == resource.data.uid &&
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isDocOwner();
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

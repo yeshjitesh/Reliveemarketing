@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Outfit:wght@300;400;500;600&display=swap');
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+
+  --color-brand-green: #1a6b4a;
+  --color-brand-green-mid: #228b5e;
+  --color-brand-green-light: #e6f4ed;
+  --color-brand-green-pale: #f2faf6;
+  --color-brand-green-dark: #0c3d29;
+  
+  --color-brand-sport: #1e3a5f;
+  --color-brand-sport-light: #e8eef7;
+  --color-brand-sport-dark: #0f1f33;
+  
+  --color-brand-well: #7b3fa0;
+  --color-brand-well-light: #f3eaf8;
+  --color-brand-well-dark: #3d1a52;
+  
+  --color-brand-gold: #b5730a;
+  --color-brand-gold-light: #fdf3e0;
+  
+  --color-brand-coral: #c94a28;
+  --color-brand-coral-light: #fdf0eb;
+  
+  --color-brand-border: #d4e6da;
+  --color-brand-text: #192820;
+  --color-brand-muted: #5a7060;
+}
+
+@layer base {
+  body {
+    @apply bg-[#f0f5f2] text-[#192820] antialiased;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
